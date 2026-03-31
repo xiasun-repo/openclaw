@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>汉字故事 ✨ Hanzi Stories</title>
+  <style>
+    :root {
+      --sky: #e8f4fd;
+      --sun: #ffd166;
+      --coral: #ef476f;
+      --mint: #06d6a0;
+      --purple: #9b5de5;
+      --ink: #2d3047;
+      --card: #ffffff;
+      --shadow: 0 4px 20px rgba(0,0,0,0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 40%, #a1c4fd 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+    }
+
+    /* ---- Header ---- */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo {
+      font-size: 56px;
+      line-height: 1;
+      display: block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      color: var(--ink);
+      text-shadow: 2px 2px 0 var(--sun), 4px 4px 0 rgba(0,0,0,0.08);
+      margin-top: 8px;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #555;
+      margin-top: 6px;
+    }
+
+    /* ---- Card ---- */
+    .card {
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 32px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ---- Input section ---- */
+    .input-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .char-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #charInput {
+      flex: 1 1 200px;
+      font-size: 2rem;
+      padding: 12px 18px;
+      border: 3px solid #e0e0e0;
+      border-radius: 16px;
+      outline: none;
+      transition: border-color 0.2s;
+      letter-spacing: 6px;
+      color: var(--ink);
+    }
+
+    #charInput:focus { border-color: var(--purple); }
+    #charInput::placeholder { font-size: 1rem; letter-spacing: 0; color: #bbb; }
+
+    .presets {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--sky);
+      border: 2px solid #cce3f8;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #336b87;
+      transition: all 0.15s;
+      letter-spacing: 2px;
+    }
+
+    .preset-btn:hover { background: #cce3f8; transform: scale(1.05); }
+
+    /* ---- Generate button ---- */
+    #generateBtn {
+      margin-top: 22px;
+      width: 100%;
+      padding: 16px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--coral) 100%);
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      box-shadow: 0 4px 15px rgba(155, 93, 229, 0.4);
+      letter-spacing: 1px;
+    }
+
+    #generateBtn:hover:not(:disabled) { transform: translateY(-2px); opacity: 0.93; }
+    #generateBtn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ---- Loading ---- */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 32px 0;
+      font-size: 1rem;
+      color: #888;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e0e0e0;
+      border-top-color: var(--purple);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Story result ---- */
+    #result {
+      display: none;
+      margin-top: 28px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    /* Story block */
+    .story-box {
+      background: linear-gradient(135deg, #fff9e6 0%, #fff3cc 100%);
+      border: 2px solid var(--sun);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .story-text {
+      font-size: 1.45rem;
+      line-height: 2;
+      color: var(--ink);
+    }
+
+    .story-text .highlight {
+      color: var(--coral);
+      font-weight: 800;
+      background: rgba(239, 71, 111, 0.1);
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+
+    /* Pinyin */
+    .pinyin-box {
+      background: #f0f9ff;
+      border: 2px solid #bee3f8;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .pinyin-text {
+      font-size: 1rem;
+      line-height: 1.9;
+      color: #2b6cb0;
+    }
+
+    /* English */
+    .english-box {
+      background: #f0fff4;
+      border: 2px solid #9ae6b4;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+
+    .english-text {
+      font-size: 1rem;
+      line-height: 1.7;
+      color: #276749;
+      font-style: italic;
+    }
+
+    /* Character breakdown */
+    .breakdown-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chars-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .char-card {
+      background: linear-gradient(160deg, #fff 0%, #f8f0ff 100%);
+      border: 2px solid #e2d9f3;
+      border-radius: 16px;
+      padding: 14px 18px;
+      text-align: center;
+      flex: 0 0 calc(25% - 9px);
+      min-width: 80px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+
+    .char-card:hover { transform: translateY(-3px); }
+
+    .char-big {
+      font-size: 2.2rem;
+      color: var(--purple);
+      display: block;
+      line-height: 1.2;
+    }
+
+    .char-pinyin {
+      font-size: 0.75rem;
+      color: #888;
+      display: block;
+      margin: 4px 0 2px;
+    }
+
+    .char-meaning {
+      font-size: 0.78rem;
+      color: #555;
+      display: block;
+    }
+
+    /* Error */
+    #error {
+      display: none;
+      background: #fff5f5;
+      border: 2px solid #fed7d7;
+      border-radius: 14px;
+      color: var(--coral);
+      padding: 14px 18px;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .char-card { flex: 0 0 calc(50% - 6px); }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="logo">🐉</span>
+  <h1>汉字故事 ✨</h1>
+  <p class="subtitle">输入几个汉字，让 AI 给你编一个小故事！<br>
+     <small>Type some Chinese characters and get a story!</small></p>
+</header>
+
+<div class="card">
+  <label class="input-label" for="charInput">输入 2-8 个汉字 👇</label>
+  <div class="char-row">
+    <input id="charInput" type="text" placeholder="例如：猫 狗 鱼" maxlength="20" autocomplete="off" />
+  </div>
+
+  <div class="presets">
+    <span style="font-size:0.85rem;color:#999;align-self:center;">试试这些 →</span>
+    <button class="preset-btn" data-chars="猫狗">🐱🐶 猫狗</button>
+    <button class="preset-btn" data-chars="太阳月亮">🌞🌙 太阳月亮</button>
+    <button class="preset-btn" data-chars="花树鸟">🌸🌳🐦 花树鸟</button>
+    <button class="preset-btn" data-chars="水火风">💧🔥🌬️ 水火风</button>
+    <button class="preset-btn" data-chars="鱼海浪">🐟🌊 鱼海浪</button>
+  </div>
+
+  <button id="generateBtn">🪄 生成故事 Generate Story!</button>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <p>正在编故事，请稍等… ✍️</p>
+    <p style="font-size:0.85rem;margin-top:4px;">Creating your story…</p>
+  </div>
+
+  <div id="error"></div>
+
+  <div id="result">
+    <div class="story-box">
+      <div class="section-title">📖 故事 Story</div>
+      <div id="storyText" class="story-text"></div>
+    </div>
+
+    <div class="pinyin-box">
+      <div class="section-title">🔤 拼音 Pinyin</div>
+      <div id="pinyinText" class="pinyin-text"></div>
+    </div>
+
+    <div class="english-box">
+      <div class="section-title">🌍 英文翻译 English</div>
+      <div id="englishText" class="english-text"></div>
+    </div>
+
+    <div class="breakdown-title">✏️ 认识这些字 Learn these characters</div>
+    <div id="charsGrid" class="chars-grid"></div>
+  </div>
+</div>
+
+<script>
+  const input = document.getElementById('charInput');
+  const btn = document.getElementById('generateBtn');
+  const loading = document.getElementById('loading');
+  const result = document.getElementById('result');
+  const errorBox = document.getElementById('error');
+
+  // Preset buttons
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      input.value = b.dataset.chars;
+      input.focus();
+    });
+  });
+
+  // Enter key triggers generation
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') btn.click();
+  });
+
+  btn.addEventListener('click', async () => {
+    const chars = input.value.trim();
+    if (!chars) { input.focus(); return; }
+
+    // Reset UI
+    result.style.display = 'none';
+    errorBox.style.display = 'none';
+    loading.style.display = 'block';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/api/story', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ characters: chars }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Something went wrong');
+      }
+
+      renderResult(data, chars);
+    } catch (err) {
+      errorBox.textContent = '❌ ' + (err.message || '生成失败，请重试 / Generation failed, please try again');
+      errorBox.style.display = 'block';
+    } finally {
+      loading.style.display = 'none';
+      btn.disabled = false;
+    }
+  });
+
+  function renderResult(data, originalChars) {
+    // Extract just the CJK characters used
+    const hanziSet = new Set([...originalChars].filter(c => /[\u4e00-\u9fff]/.test(c)));
+
+    // Story with highlights
+    let storyHtml = data.story || '';
+    hanziSet.forEach(ch => {
+      // Escape for regex special chars (not needed for CJK but safe)
+      storyHtml = storyHtml.split(ch).join(`<span class="highlight">${ch}</span>`);
+    });
+    document.getElementById('storyText').innerHTML = storyHtml;
+
+    document.getElementById('pinyinText').textContent = data.pinyin || '';
+    document.getElementById('englishText').textContent = data.english || '';
+
+    // Character breakdown cards
+    const grid = document.getElementById('charsGrid');
+    grid.innerHTML = '';
+    if (Array.isArray(data.breakdown)) {
+      data.breakdown.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'char-card';
+        card.innerHTML = `
+          <span class="char-big">${item.char}</span>
+          <span class="char-pinyin">${item.pinyin}</span>
+          <span class="char-meaning">${item.meaning}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    result.style.display = 'block';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+</script>
+</body>
+</html>
